@@ -27,13 +27,9 @@ const server = http.createServer((req, res) => {
     return res.end();
   }
 
-  if (req.url === "/api/status") {
-    return res.end(JSON.stringify({
-      name: "TEOKI BOT",
-      online: botReady,
-      servers: botReady ? client.guilds.cache.size : 0
-    }));
-  }
+  const pathname = new URL(req.url, "http://localhost").pathname.replace(/\/+$/, "");
+
+if (pathname === "/api/status") {
 
   res.end(JSON.stringify({
     message: "TEOKI API is running"
