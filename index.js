@@ -8,7 +8,7 @@ const client = new Client({
 
 let botReady = false;
 
-client.once("ready", () => {
+client.once("clientReady", () => {
   botReady = true;
   console.log(`TEOKI BOT online: ${client.user.tag}`);
 });
@@ -18,8 +18,11 @@ client.on("error", (error) => {
 });
 
 const server = http.createServer((req, res) => {
+  const pathname = new URL(req.url, "http://localhost").pathname;
+
   res.setHeader("Access-Control-Allow-Origin", "*");
   res.setHeader("Access-Control-Allow-Methods", "GET, OPTIONS");
+  res.setHeader("Access-Control-Allow-Headers", "Content-Type");
   res.setHeader("Content-Type", "application/json");
 
   if (req.method === "OPTIONS") {
@@ -27,16 +30,22 @@ const server = http.createServer((req, res) => {
     return res.end();
   }
 
-  const pathname = new URL(req.url, "http://localhost").pathname.replace(/\/+$/, "");
+  if (pathname === "/api/status") {
+    res.writeHead(200);
+    return res.end(JSON.stringify({
+      name: "TEOKI BOT",
+      online: botReady,
+      servers: botReady ? client.guilds.cache.size : 0
+    }));
+  }
 
-if (pathname === "/api/status") {
-
+  res.writeHead(200);
   res.end(JSON.stringify({
     message: "TEOKI API is running"
   }));
 });
 
-const PORT = Number(process.env.PORT) || 3000;
+const PORT = process.env.PORT || 8080;
 
 server.listen(PORT, "0.0.0.0", () => {
   console.log(`TEOKI API running on port ${PORT}`);
