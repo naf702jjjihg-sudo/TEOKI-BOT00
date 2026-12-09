@@ -3,12 +3,11 @@ const { Client, GatewayIntentBits } = require("discord.js");
 const http = require("http");
 
 const client = new Client({
-  intents: [
-    GatewayIntentBits.Guilds,
-    GatewayIntentBits.GuildMessages
-GatewayIntentBits.GuildMembers
-  ]
-});
+ intents: [
+  GatewayIntentBits.Guilds,
+  GatewayIntentBits.GuildMessages,
+  GatewayIntentBits.GuildMembers
+]
 
 let botReady = false;
 let messagesCount = 0;
