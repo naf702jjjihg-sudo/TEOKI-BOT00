@@ -1,11 +1,18 @@
 
 const { Client, GatewayIntentBits } = require("discord.js");
+const { createClient } = require("@supabase/supabase-js");
 const http = require("http");
 
+// اتصال Supabase من الخادم
+const supabase = createClient(
+  process.env.SUPABASE_URL,
+  process.env.SUPABASE_SERVICE_ROLE_KEY
+);
+
 const client = new Client({
- intents: [
-  GatewayIntentBits.Guilds,
-  GatewayIntentBits.GuildMessages,
+  intents: [
+    GatewayIntentBits.Guilds,
+    GatewayIntentBits.GuildMessages,
     GatewayIntentBits.GuildMembers
   ]
 });
@@ -29,6 +36,36 @@ client.on("messageCreate", (message) => {
   }
 });
 
+// نظام الترحيب التلقائي
+client.on("guildMemberAdd", async (member) => {
+  try {
+    const { data, error } = await supabase
+      .from("teoki_welcome")
+      .select("channel_id, welcome_message, enabled")
+      .eq("guild_id", member.guild.id)
+      .maybeSingle();
+
+    if (error) throw error;
+
+    if (!data || !data.enabled) return;
+
+    const channel = await member.guild.channels.fetch(data.channel_id);
+
+    if (!channel || !channel.isTextBased()) return;
+
+    const welcomeText = data.welcome_message
+      .replaceAll("{user}", `<@${member.id}>`)
+      .replaceAll("{server}", member.guild.name);
+
+    await channel.send({ content: welcomeText });
+
+    console.log(`Welcome sent in ${member.guild.name}`);
+  } catch (error) {
+    console.error("Welcome error:", error.message);
+  }
+});
+
+// API
 const server = http.createServer((req, res) => {
   const pathname = new URL(req.url, "http://localhost").pathname;
 
