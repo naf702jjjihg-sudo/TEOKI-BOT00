@@ -3,10 +3,14 @@ const { Client, GatewayIntentBits } = require("discord.js");
 const http = require("http");
 
 const client = new Client({
-  intents: [GatewayIntentBits.Guilds]
+  intents: [
+    GatewayIntentBits.Guilds,
+    GatewayIntentBits.GuildMessages
+  ]
 });
 
 let botReady = false;
+let messagesCount = 0;
 
 client.once("clientReady", () => {
   botReady = true;
@@ -15,6 +19,13 @@ client.once("clientReady", () => {
 
 client.on("error", (error) => {
   console.error("Discord error:", error.message);
+});
+
+// حساب الرسائل الجديدة
+client.on("messageCreate", (message) => {
+  if (!message.author.bot) {
+    messagesCount++;
+  }
 });
 
 const server = http.createServer((req, res) => {
@@ -31,11 +42,23 @@ const server = http.createServer((req, res) => {
   }
 
   if (pathname === "/api/status") {
+    const guilds = botReady
+      ? Array.from(client.guilds.cache.values())
+      : [];
+
+    const membersCount = guilds.reduce(
+      (total, guild) => total + guild.memberCount,
+      0
+    );
+
     res.writeHead(200);
+
     return res.end(JSON.stringify({
       name: "TEOKI BOT",
       online: botReady,
-      servers: botReady ? client.guilds.cache.size : 0
+      servers: guilds.length,
+      members: membersCount,
+      messages: messagesCount
     }));
   }
 
