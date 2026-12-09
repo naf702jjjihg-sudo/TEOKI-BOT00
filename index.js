@@ -6,8 +6,9 @@ const client = new Client({
  intents: [
   GatewayIntentBits.Guilds,
   GatewayIntentBits.GuildMessages,
-  GatewayIntentBits.GuildMembers
-]
+    GatewayIntentBits.GuildMembers
+  ]
+});
 
 let botReady = false;
 let messagesCount = 0;
