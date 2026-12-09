@@ -13,7 +13,7 @@ const client = new Client({
 let botReady = false;
 let messagesCount = 0;
 
-client.once("clientReady", () => {
+client.once("ready", () => {
   botReady = true;
   console.log(`TEOKI BOT online: ${client.user.tag}`);
 });
